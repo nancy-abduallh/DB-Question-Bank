@@ -96,7 +96,7 @@ function burst(){
   if(still)return;
   fx.width=innerWidth;fx.height=innerHeight;
   const idle=!sparks.length;
-  for(let i=0;i<70;i++)sparks.push({x:fx.width/2,y:fx.height/2,dx:Math.random()*14-7,dy:Math.random()*14-10,t:60,c:['#6366f1','#22d3ee','#34d399'][i%3]});
+  for(let i=0;i<70;i++)sparks.push({x:fx.width/2,y:fx.height/2,dx:Math.random()*14-7,dy:Math.random()*14-10,t:60,c:['#F11010','#C10D0D','#ff7a7a'][i%3]});
   if(idle)draw();
 }
 function draw(){
