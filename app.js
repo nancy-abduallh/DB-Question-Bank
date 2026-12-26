@@ -1,13 +1,17 @@
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const all=BANK.flatMap((l,lec)=>l.map(q=>({lec,lv:q[0],q:q[1],a:q[2],shown:mix(q.slice(2,6)),why:q[6],code:q[7],think:q[8]}))).map((q,id)=>({...q,id}));
-const filter={text:'',lec:-1,lv:0,kind:0},cfg={lecs:new Set([0,1,2,3]),lv:0,kind:0,size:20};
+const toItems=(bank,prefix,startId=0)=>bank.flatMap((l,lec)=>l.map(q=>({lec,lv:q[0],q:q[1],a:q[2],shown:mix(q.slice(2,6)),why:q[6],code:q[7],think:q[8],src:prefix}))).map((q,i)=>({...q,id:startId+i}));
+const all=toItems(BANK,'study',0);
+const practiceAll=toItems(PRACTICE_BANK,'exam',all.length);
+const byId=Object.fromEntries([...all,...practiceAll].map(q=>[q.id,q]));
+const filter={text:'',lec:-1,lv:0,kind:0},cfg={lecs:new Set([0,1,2,3]),lv:0,kind:0,size:15,src:'exam'};
 let view,bankAns={},exam=null,clock;
 try{bankAns=JSON.parse(localStorage.getItem('qqBank2'))||{}}catch(e){}
 const saveBank=()=>{try{localStorage.setItem('qqBank2',JSON.stringify(bankAns))}catch(e){}};
 const store=v=>{try{if(v===undefined)return+localStorage.getItem('qqBest')||0;localStorage.setItem('qqBest',v)}catch(e){return 0}};
-const pool=()=>all.filter(q=>cfg.lecs.has(q.lec)&&(!cfg.lv||q.lv===cfg.lv)&&match(q,cfg.kind));
+const sourcePool=()=>cfg.src==='exam'?practiceAll:cfg.src==='study'?all:[...practiceAll,...all];
+const pool=()=>sourcePool().filter(q=>cfg.lecs.has(q.lec)&&(!cfg.lv||q.lv===cfg.lv)&&match(q,cfg.kind));
 
 function render(name,html,keep){
   view=name;document.body.dataset.view=name;clearInterval(clock);
@@ -16,22 +20,23 @@ function render(name,html,keep){
   if(!keep)scrollTo(0,0);
 }
 const pages={
-  home:()=>render('home',`<section class="hero"><div><span class="hero-badge"><i></i>${all.length} Questions · Past Finals Included</span><h1>Database Systems Question Bank</h1><p>Study each lecture with instant explanations, then test yourself under exam conditions.</p><div class="row"><button class="main" data-go="setup">Start an exam</button><button data-go="bank">Browse questions</button></div></div>${DbArt()}</section>
-  <div class="stats">${Stat(all.length,'Questions')}${Stat(LECTURES.length,'Lectures')}${Stat(Object.keys(bankAns).length,'Studied')}${Stat(store()?store()+'%':'–','Best exam score')}</div>
+  home:()=>render('home',`<section class="hero"><div><span class="hero-badge"><i></i>${all.length} Study · ${practiceAll.length} Separate Exam Questions</span><h1>Database Systems Question Bank</h1><p>Study each lecture with instant explanations, then test yourself on completely different exam-style questions.</p><div class="row"><button class="main" data-go="setup">Start an exam</button><button data-go="bank">Browse questions</button></div></div>${DbArt()}</section>
+  <div class="stats">${Stat(all.length,'Study questions')}${Stat(practiceAll.length,'Exam questions')}${Stat(Object.keys(bankAns).length,'Studied')}${Stat(store()?store()+'%':'–','Best exam score')}</div>
   <h2>Lectures</h2><div class="grid">${LECTURES.map((n,i)=>LectureCard(n,i,all.filter(q=>q.lec===i&&q.id in bankAns).length)).join('')}</div>`),
   bank:()=>{
     const opt=(list,sel)=>list.map(([v,l])=>`<option value="${v}" ${v===sel?'selected':''}>${l}</option>`).join('');
-    render('bank',`<h1>Question bank</h1><div class="tools"><input id="text" type="search" placeholder="Search questions" aria-label="Search questions" value="${filter.text.replace(/"/g,'&quot;')}">
+    render('bank',`<h1>Study question bank</h1><div class="tools"><input id="text" type="search" placeholder="Search study questions" aria-label="Search questions" value="${filter.text.replace(/"/g,'&quot;')}">
     <select id="lec" aria-label="Lecture">${opt([[-1,'All lectures'],...LECTURES.map((l,i)=>[i,l])],filter.lec)}</select>
     <select id="lv" aria-label="Difficulty">${opt(LV.map((l,i)=>[i,l]),filter.lv)}</select><select id="kind" aria-label="Type and thinking level">${opt(KINDS.map((l,i)=>[i,l]),filter.kind)}</select><button data-reset>Reset answers</button></div><div id="list"></div>`);
     list();
   },
   setup:()=>{
-    const y=scrollY,again=view==='setup',c=Math.min(cfg.size,pool().length);
-    render('setup',`<h1>Build your exam</h1><div class="card"><h2>Lectures</h2>${Chips(LECTURES.map((l,i)=>[i,l]),'lec',i=>cfg.lecs.has(i))}
+    const y=scrollY,again=view==='setup',avail=pool().length,c=Math.min(cfg.size,avail);
+    render('setup',`<h1>Build your exam</h1><div class="card"><h2>Question source</h2>${Chips([['exam','Practice exam pool (separate)'],['study','Study bank'],['both','Both combined']],'src',v=>cfg.src===v)}
+    <h2>Lectures</h2>${Chips(LECTURES.map((l,i)=>[i,l]),'lec',i=>cfg.lecs.has(i))}
     <h2>Difficulty</h2>${Chips(LV.map((l,i)=>[i,l]),'lv',i=>cfg.lv===i)}
     <h2>Type and thinking level</h2>${Chips(KINDS.map((l,i)=>[i,l]),'kind',i=>cfg.kind===i)}
-    <h2>Length</h2>${Chips([[10,'10'],[20,'20'],[50,'50'],[all.length,'Full bank']],'size',v=>cfg.size===v)}
+    <h2>Length</h2>${Chips([[10,'10'],[15,'15'],[30,'30'],[999,'Full pool']],'size',v=>cfg.size===v)}
     <div class="row"><button class="main" data-start ${c?'':'disabled'}>Start ${c} questions</button></div></div>`,again);
     if(again)scrollTo(0,y);
   }
@@ -68,13 +73,14 @@ document.onclick=e=>{
   else if(d.sheet!==undefined)app.querySelector('aside').classList.toggle('open');
   else if(d.go)pages[d.go]();
   else if(d.o!==undefined){
-    const card=b.closest('.q'),q=all[+card.dataset.id],pick=q.shown[+d.o];
+    const card=b.closest('.q'),q=byId[+card.dataset.id],pick=q.shown[+d.o];
     if(pick===q.a)burst();
     if(view==='exam'){exam.ans[exam.n]=pick;paper(true)}
     else{bankAns[q.id]=pick;saveBank();card.outerHTML=QuestionCard(q,pick,q.id+1)}
   }
-  else if(d.practice){cfg.lecs=new Set([+d.practice]);cfg.lv=cfg.kind=0;start(pool())}
+  else if(d.practice){cfg.src='exam';cfg.lecs=new Set([+d.practice]);cfg.lv=cfg.kind=0;start(pool())}
   else if(d.browse){filter.lec=+d.browse;filter.lv=filter.kind=0;filter.text='';pages.bank()}
+  else if(d.src){cfg.src=d.src;pages.setup()}
   else if(d.lec){const i=+d.lec;cfg.lecs.has(i)?cfg.lecs.delete(i):cfg.lecs.add(i);pages.setup()}
   else if(d.lv){cfg.lv=+d.lv;pages.setup()}
   else if(d.kind){cfg.kind=+d.kind;pages.setup()}
