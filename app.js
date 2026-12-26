@@ -111,8 +111,4 @@ function draw(){
   sparks.forEach(s=>{s.x+=s.dx;s.y+=s.dy;s.dy+=.25;F.globalAlpha=s.t/60;F.fillStyle=s.c;F.fillRect(s.x,s.y,6,6)});
   if(sparks.length)requestAnimationFrame(draw);
 }
-// Swipe between exam questions on touch screens
-let from;
-addEventListener('touchstart',e=>from=e.touches[0],{passive:true});
-addEventListener('touchend',e=>{if(view!=='exam'||!from||e.target.closest('aside'))return;const t=e.changedTouches[0],dx=t.clientX-from.clientX,n=exam.n+(dx<0?1:-1);if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(t.clientY-from.clientY)&&exam.set[n]){exam.n=n;paper()}},{passive:true});
 pages.home();
