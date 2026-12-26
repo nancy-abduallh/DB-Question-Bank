@@ -222,7 +222,16 @@ button:disabled{cursor:default;opacity:.55}
 }
 :root[data-theme=light] .tabs .on{color:var(--a)}
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .tabs .on{color:var(--a)}}
-.theme{margin-top:auto;display:flex;justify-content:center;background:var(--soft);border-color:var(--line)}
+.theme{margin-top:auto;display:flex;justify-content:center;align-items:center;background:var(--soft);border-color:var(--line)}
+.theme .ic-moon{display:none}
+.theme .ic-sun{display:block;animation:iconSpin .45s cubic-bezier(.16,1,.3,1)}
+:root[data-theme=light] .theme .ic-sun{display:none}
+:root[data-theme=light] .theme .ic-moon{display:block;animation:iconSpin .45s cubic-bezier(.16,1,.3,1)}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme=dark]) .theme .ic-sun{display:none}
+  :root:not([data-theme=dark]) .theme .ic-moon{display:block;animation:iconSpin .45s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes iconSpin{from{opacity:0;transform:rotate(-45deg) scale(.7)}to{opacity:1;transform:none}}
 
 /* Main content & view transitions */
 main{margin-left:248px;padding:34px 38px 52px}
