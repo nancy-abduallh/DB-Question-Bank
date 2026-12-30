@@ -757,25 +757,6 @@ pre{
   border:1px solid var(--line);
   color:var(--text);
 }
-.grow-note{
-  margin-top:20px;
-  border-style:dashed;
-  border-color:var(--line-hi);
-  background:var(--soft);
-  display:grid;
-  gap:6px;
-  padding:18px 22px;
-}
-.grow-note strong{font-size:.92rem;color:var(--text)}
-.grow-note code{
-  font-family:"JetBrains Mono",monospace;
-  font-size:.78rem;
-  padding:1px 6px;
-  border-radius:6px;
-  background:var(--card-solid);
-  border:1px solid var(--line);
-  color:var(--a);
-}
 .tools-bank{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tools-bank #text{grid-column:span 2}
 .tools-bank #kind{grid-column:span 2}

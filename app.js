@@ -107,8 +107,7 @@ const pages = {
     </div>${HubArt(SUBJECT_LIST)}</section>
     <div class="stats">${Stat(SUBJECT_LIST.length, 'Subjects')}${Stat(allStudy.length, 'Study questions')}${Stat(allExam.length, 'Exam questions')}${Stat(mixedBest ? mixedBest + '%' : totalDone, mixedBest ? 'Best mixed score' : 'Studied overall')}</div>
     <h2>Subjects</h2>
-    <div class="grid hub-grid">${SUBJECT_LIST.map((s, i) => SubjectHubCard(s, i, getSubjDone(s), getSubjBest(s))).join('')}</div>
-    <div class="card grow-note"><strong>Ready for future subjects</strong><small>Adding another course (e.g., Operating Systems, Data Structures, Calculus, Probability) only needs a new question file and one <code>registerSubject({...})</code> call in <code>subjects.js</code> — all pages, filters, mixed exams, and saved progress adapt automatically.</small></div>`);
+    <div class="grid hub-grid">${SUBJECT_LIST.map((s, i) => SubjectHubCard(s, i, getSubjDone(s), getSubjBest(s))).join('')}</div>`);
   },
 
   home: () => {
