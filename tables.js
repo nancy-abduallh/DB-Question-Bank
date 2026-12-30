@@ -268,6 +268,7 @@ const TABLE_DEFS = [
 ];
 
 function renderTables(q) {
+  if (q.subj && q.subj !== 'db') return '';
   const hay = q.q + ' ' + (q.code || '');
   const def = TABLE_DEFS.find(d => d.match.some(m => hay.includes(m)));
   if (!def) return '';

@@ -171,8 +171,8 @@ button:disabled{cursor:default;opacity:.55}
   width:248px;
   display:flex;
   flex-direction:column;
-  gap:32px;
-  padding:26px 18px;
+  gap:24px;
+  padding:24px 18px;
   background:linear-gradient(180deg,rgba(48,3,3,.82) 0%,rgba(0,0,0,.92) 100%);
   backdrop-filter:blur(22px) saturate(140%);
   -webkit-backdrop-filter:blur(22px) saturate(140%);
@@ -186,10 +186,20 @@ button:disabled{cursor:default;opacity:.55}
   display:flex;
   align-items:center;
   gap:12px;
+  width:100%;
+  text-align:left;
+  padding:4px 6px;
+  background:none;
+  border-color:transparent;
+  backdrop-filter:none;
+  box-shadow:none;
   font-weight:800;
   font-size:.95rem;
   letter-spacing:-.01em;
 }
+.brand:hover:not(:disabled){border-color:transparent;box-shadow:none;background:none}
+.brand-txt{display:grid;line-height:1.15}
+.brand-txt small{font-size:.7rem;font-weight:500;color:var(--mut);margin-top:2px}
 .logo{
   width:40px;
   height:40px;
@@ -474,6 +484,8 @@ small{font-size:.79rem}
 .lec[data-lec="1"]{--lg:linear-gradient(135deg,#C10D0D,#600606)}
 .lec[data-lec="2"]{--lg:linear-gradient(135deg,#910A0A,#300303)}
 .lec[data-lec="3"]{--lg:linear-gradient(135deg,#F11010,#600606)}
+.lec[data-lec="4"]{--lg:linear-gradient(135deg,#ff4d4d,#910A0A)}
+.lec[data-lec="5"]{--lg:linear-gradient(135deg,#C10D0D,#300303)}
 .lec::after{
   content:"";
   position:absolute;
@@ -673,6 +685,163 @@ pre{
 @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .k-fk{color:#910A0A;background:rgba(193,13,13,.12)}}
 .code .opt span{font:500 .85rem/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere;min-width:0}
 
+/* Subject Switcher, Hub Cards & Universal Bank Tools */
+.nav-label{
+  display:block;
+  font-size:.66rem;
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mut);
+  padding:0 6px;
+  margin-bottom:8px;
+}
+.subj-nav{margin-top:-8px}
+.subj-switch{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+  padding:5px;
+  border-radius:14px;
+  background:var(--soft);
+  border:1px solid var(--line);
+}
+.subj-list{max-height:220px;overflow-y:auto}
+.subj-switch button{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 12px;
+  border-radius:10px;
+  border-color:transparent;
+  background:transparent;
+  color:var(--mut);
+  font-size:.82rem;
+  font-weight:600;
+  backdrop-filter:none;
+  box-shadow:none;
+}
+.subj-switch button:hover:not(:disabled):not(.on){background:rgba(241,16,16,.12);color:var(--text);box-shadow:none}
+.subj-switch .on{
+  background:var(--grad);
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 6px 18px rgba(193,13,13,.38);
+}
+.subj-mobile{display:none;margin-bottom:14px}
+.subj-bar{
+  display:flex;
+  overflow-x:auto;
+  gap:6px;
+  scrollbar-width:none;
+}
+.subj-bar::-webkit-scrollbar{display:none}
+.subj-bar button{flex:1 0 auto;justify-content:center;padding:10px 14px;font-size:.8rem;white-space:nowrap}
+.hero .hero-alt{
+  background:rgba(241,16,16,.18);
+  border-color:rgba(255,150,150,.38);
+  color:#ffeaea;
+  font-weight:600;
+}
+.hero .hero-alt:hover:not(:disabled){background:rgba(241,16,16,.34);border-color:rgba(255,190,190,.7)}
+
+.hub-grid{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.subj-card .num svg{width:24px;height:24px}
+.subj-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.subj-meta span{
+  font-size:.7rem;
+  font-weight:600;
+  padding:4px 9px;
+  border-radius:999px;
+  background:var(--soft);
+  border:1px solid var(--line);
+  color:var(--text);
+}
+.grow-note{
+  margin-top:20px;
+  border-style:dashed;
+  border-color:var(--line-hi);
+  background:var(--soft);
+  display:grid;
+  gap:6px;
+  padding:18px 22px;
+}
+.grow-note strong{font-size:.92rem;color:var(--text)}
+.grow-note code{
+  font-family:"JetBrains Mono",monospace;
+  font-size:.78rem;
+  padding:1px 6px;
+  border-radius:6px;
+  background:var(--card-solid);
+  border:1px solid var(--line);
+  color:var(--a);
+}
+.tools-bank{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tools-bank #text{grid-column:span 2}
+.tools-bank #kind{grid-column:span 2}
+
+/* Linear Algebra Math Box & Crisp Bracketed Matrices */
+.math-box{
+  position:relative;
+  background:linear-gradient(180deg,#140202 0%,#070101 100%);
+  color:#ffe3e3;
+  border:1px solid rgba(193,13,13,.36);
+  border-left:4px solid #F11010;
+  border-radius:14px;
+  padding:15px 18px;
+  margin-top:14px;
+  overflow-x:auto;
+  font:500 .9rem/2.05 "JetBrains Mono",monospace;
+  box-shadow:inset 0 2px 14px rgba(0,0,0,.48);
+}
+:root[data-theme=light] .math-box{
+  background:linear-gradient(180deg,#fff7f7 0%,#f9ebeb 100%);
+  color:#2b0707;
+  box-shadow:inset 0 1px 6px rgba(96,6,6,.06);
+}
+@media(prefers-color-scheme:light){
+  :root:not([data-theme=dark]) .math-box{
+    background:linear-gradient(180deg,#fff7f7 0%,#f9ebeb 100%);
+    color:#2b0707;
+    box-shadow:inset 0 1px 6px rgba(96,6,6,.06);
+  }
+}
+.mtx{
+  display:inline-table;
+  vertical-align:middle;
+  border-collapse:collapse;
+  margin:3px 5px;
+  padding:3px 7px;
+  line-height:1.35;
+  font-family:"JetBrains Mono",monospace;
+  font-size:.88em;
+  border-left:2px solid currentColor;
+  border-right:2px solid currentColor;
+  background:
+    linear-gradient(currentColor,currentColor) top left/6px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) bottom left/6px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) top right/6px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) bottom right/6px 2px no-repeat;
+}
+.mtx-r{display:table-row}
+.mtx-c{
+  display:table-cell;
+  padding:2px 7px;
+  text-align:center;
+  white-space:nowrap;
+}
+.mtx-c.mtx-div{
+  border-left:1.5px dashed rgba(255,150,150,.65);
+  padding-left:10px;
+}
+:root[data-theme=light] .mtx-c.mtx-div{border-left-color:rgba(145,10,10,.5)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .mtx-c.mtx-div{border-left-color:rgba(145,10,10,.5)}}
+.opt.math-opt{padding:11px 15px;align-items:center}
+.opt.math-opt > span{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-family:"JetBrains Mono",monospace;font-size:.86rem}
+.opt > span{overflow-wrap:anywhere;min-width:0}
+.why .mtx{font-size:.84em;margin:3px 4px}
+.la-art svg text{font-family:"JetBrains Mono",monospace}
+
 /* Exam Mode */
 .exam{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;align-items:start}
 .top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:.86rem;font-weight:500}
@@ -726,7 +895,11 @@ pre{
   :root[data-theme=light] #nav{background:rgba(255,255,255,.96)}
   @media(prefers-color-scheme:light){:root:not([data-theme=dark]) #nav{background:rgba(255,255,255,.96)}}
 
+  .brand{width:auto;padding:0}
+  .brand-txt small{display:none}
   .theme{margin:0;padding:8px}
+  .subj-nav{display:none}
+  .subj-mobile{display:block}
   .tabs,.actions{
     position:fixed;
     left:0;
@@ -744,8 +917,8 @@ pre{
   :root[data-theme=light] .tabs,:root[data-theme=light] .actions{background:rgba(255,255,255,.95)}
   @media(prefers-color-scheme:light){:root:not([data-theme=dark]) .tabs,:root:not([data-theme=dark]) .actions{background:rgba(255,255,255,.95)}}
 
-  .tabs{grid-template-columns:repeat(3,1fr);gap:6px}
-  .tabs button{flex-direction:column;gap:4px;padding:8px 6px;font-size:.7rem;border-radius:14px}
+  .tabs{grid-template-columns:repeat(4,1fr);gap:4px}
+  .tabs button{flex-direction:column;gap:4px;padding:8px 4px;font-size:.66rem;border-radius:14px}
   body[data-view=exam] .tabs{display:none}
   main{margin:0;padding:16px 14px 112px}
   .view{animation:fade .35s}
@@ -759,9 +932,10 @@ pre{
   .art svg{width:135px}
   .stats{grid-template-columns:repeat(2,1fr);gap:12px}
   .card{padding:18px;border-radius:18px}
-  .tools{grid-template-columns:1fr 1fr 1fr}
-  .tools input{grid-column:1/-1}
-  .tools button{grid-column:1/-1}
+  .tools,.tools-bank{grid-template-columns:1fr 1fr}
+  .tools input,.tools button,.tools-bank #text,.tools-bank [data-reset]{grid-column:1/-1}
+  .math-box{padding:12px 13px;font-size:.82rem}
+  .mtx-c{padding:2px 5px}
   input,select{font-size:16px}
   .chips button{flex:1 1 40%}
   .lec .row button,.start{flex:1}

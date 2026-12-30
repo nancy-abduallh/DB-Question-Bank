@@ -146,16 +146,19 @@ const DETAILED_WHY = {
     "A partial dependency means a column depends on a proper subset (part) of a composite primary key.\n• When the primary key has only ONE column, there is no smaller non-empty part of the key to depend on — so any 1NF table with a single-column PK is automatically in 2NF."
 };
 
-function renderWhy(q, picked) {
+function renderWhy(q, picked, subj) {
+  const s = subj || SUBJECTS[q.subj];
   const isRight = picked === q.a;
-  const raw = DETAILED_WHY[q.q] || q.why;
-  const formatted = esc(raw).replace(/\n/g, '<br>');
+  const unitName = s.units[q.lec];
+  const raw = s.lookupWhy(q);
+  const formatted = s.formatText(raw);
+  const show = str => s.formatInline(str);
   const wrongNote = isRight
-    ? `<div class="why-sub"><strong>Tip:</strong> Review the other choices to be sure you know why they don't fit this rule in ${esc(LECTURES[q.lec])}.</div>`
-    : `<div class="why-pick"><strong>Your choice:</strong> ${esc(picked || '(No answer selected)')}<br><small>This option is incorrect for this question — compare it with the explanation above.</small></div>`;
+    ? `<div class="why-sub"><strong>Tip:</strong> Review the other choices to be sure you know why they don't fit this rule in ${esc(unitName)}.</div>`
+    : `<div class="why-pick"><strong>Your choice:</strong> ${show(picked || '(No answer selected)')}<br><small>This option is incorrect for this question — compare it with the explanation above.</small></div>`;
   return `<div class="why ${isRight ? 'is-ok' : 'is-no'}" role="status">
-    <div class="why-head"><strong>${isRight ? '✓ Correct!' : '✗ Incorrect'}</strong><span>${esc(LECTURES[q.lec])}</span></div>
-    <div class="why-ans"><strong>Correct answer:</strong> ${esc(q.a)}</div>
+    <div class="why-head"><strong>${isRight ? '✓ Correct!' : '✗ Incorrect'}</strong><span>${esc(s.short)} · ${esc(unitName)}</span></div>
+    <div class="why-ans"><strong>Correct answer:</strong> ${show(q.a)}</div>
     <div class="why-body"><strong>Detailed explanation:</strong><br>${formatted}</div>
     ${wrongNote}
   </div>`;
