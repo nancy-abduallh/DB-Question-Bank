@@ -143,7 +143,89 @@ const DETAILED_WHY = {
   "A developer accidentally writes UPDATE Staff SET Bonus = 500 WHERE Dept = 'Sales'; instead of Bonus = Bonus + 500. For a Sales rep who had Bonus = 1200, what is their new Bonus?":
     "Assignment '=' replaces the old value directly.\n• Bonus = 500 discards the previous 1200 and stores 500.\n• To increase by 500, you must write SET Bonus = Bonus + 500 (which would give 1700).",
   "Why can a table with a SINGLE-column primary key (already in 1NF) never violate 2NF?":
-    "A partial dependency means a column depends on a proper subset (part) of a composite primary key.\n• When the primary key has only ONE column, there is no smaller non-empty part of the key to depend on — so any 1NF table with a single-column PK is automatically in 2NF."
+    "A partial dependency means a column depends on a proper subset (part) of a composite primary key.\n• When the primary key has only ONE column, there is no smaller non-empty part of the key to depend on — so any 1NF table with a single-column PK is automatically in 2NF.",
+
+  // ===== STUDY BANK: LECTURE 5 (SQL JOINs) =====
+  "Using the Online Store tables (customers & orders), how many rows does an INNER JOIN return?":
+    "Match customers.customer_id = orders.customer_id:\n• Ahmed Ali (1) matches orders 101 & 102 → 2 rows.\n• Fatima Hassan (2) matches order 103 → 1 row.\n• Omar Khalil (3) matches orders 104 & 105 → 2 rows.\n• Sara Mohamed (4) and Laila Samir (5) have NO orders → excluded by INNER JOIN.\nTotal = 2 + 1 + 2 = 5 rows.",
+  "Using the Online Store tables (customers & orders), how many rows does a LEFT JOIN from customers to orders return?":
+    "LEFT JOIN returns every matching pair PLUS every unmatched row from the LEFT table (customers):\n• Matched order rows: 5 (Ahmed: 2, Fatima: 1, Omar: 2).\n• Unmatched customers padded with NULL: Sara Mohamed (1 row) + Laila Samir (1 row) = 2 rows.\nTotal = 5 + 2 = 7 rows.",
+  "Using the Online Store tables (customers & orders), which customers are returned by this query?":
+    "Step 1: LEFT JOIN keeps all 5 customers (unmatched customers get NULL for all o.* columns).\nStep 2: WHERE o.order_id IS NULL keeps ONLY those unmatched rows.\n• Ahmed (101, 102) → excluded.\n• Fatima (103) → excluded.\n• Omar (104, 105) → excluded.\n• Sara (NULL) → MATCH ✓\n• Laila (NULL) → MATCH ✓\nResult: Sara Mohamed and Laila Samir.",
+  "Using the Online Store tables (customers & orders), what does COUNT(o.order_id) return for Sara Mohamed vs COUNT(*) in this query?":
+    "Classic SQL exam trap!\nAfter LEFT JOIN, Sara Mohamed produces 1 row: (4, 'Sara Mohamed', NULL, NULL, NULL, NULL).\n• COUNT(o.order_id) ignores NULL values → returns 0 (true number of orders).\n• COUNT(*) counts ALL rows in the group regardless of NULLs → returns 1 (wrong if you meant order count!).",
+  "Using the Online Store tables (customers & orders), what is Ahmed Ali's total spending returned by this query?":
+    "Filter Ahmed Ali (customer_id = 1) and check his matching orders:\n• Order 101: Laptop → 1200\n• Order 102: Mouse → 25\nSUM(o.amount) = 1200 + 25 = 1225.",
+  "Using the Online Store tables (customers & orders), what does Omar Khalil's total order amount equal?":
+    "Omar Khalil lives in Riyadh (customer_id = 3). His matching orders are:\n• Order 104: Monitor → 350\n• Order 105: USB Cable → 15\nSUM(o.amount) = 350 + 15 = 365.",
+  "Using the School tables (students & grades), how many rows does students LEFT JOIN grades return?":
+    "Match students to grades:\n• Nour (1): 2 grade rows\n• Karim (2): 2 grade rows\n• Salma (3): 1 grade row\n• Ziad (4): 0 matches → 1 NULL-padded row\n• Mona (5): 0 matches → 1 NULL-padded row\nTotal = 2 + 2 + 1 + 1 + 1 = 7 rows.",
+  "Using the HR tables (departments & employees), which department has NO employees?":
+    "Check every dept_id against employees:\n• 1 (IT): Ali, Mona ✓\n• 2 (HR): Hana ✓\n• 3 (Sales): Omar ✓\n• 4 (Marketing): NO employee → e.emp_id is NULL ✓\n• 5 (Finance): Youssef ✓\nResult: Marketing.",
+  "Why does adding WHERE o.amount > 100 after a LEFT JOIN often behave like an INNER JOIN?":
+    "Execution order matters:\n1. LEFT JOIN creates unmatched rows with o.amount = NULL.\n2. WHERE o.amount > 100 runs AFTER the join. For NULL rows, NULL > 100 evaluates to UNKNOWN (not TRUE), so WHERE throws them away!\n• Fix: Put right-table filters inside the ON clause (AND o.amount > 100) if you still want unmatched left rows.",
+  "How can you simulate a FULL OUTER JOIN in MySQL (which does not support it natively)?":
+    "MySQL does not have a FULL OUTER JOIN keyword.\n• Solution: Run A LEFT JOIN B UNION A RIGHT JOIN B.\n• LEFT JOIN gets all rows from A + matches; RIGHT JOIN gets all rows from B + matches; UNION merges them and automatically removes duplicate matched rows.",
+  "In an e-commerce schema with orders and order_items (where one order can have multiple items), why should you use COUNT(DISTINCT o.order_id)?":
+    "Suppose Order #500 has 3 items in order_items. Joining orders to order_items duplicates Order #500 into 3 rows.\n• COUNT(o.order_id) or COUNT(*) would wrongly report 3 orders!\n• COUNT(DISTINCT o.order_id) counts Order #500 only once → 1 order.",
+  "What happens if you accidentally omit the ON condition when joining two tables of 5 rows each (e.g., CROSS JOIN / Cartesian product)?":
+    "Without an ON condition, SQL pairs EVERY row of the first table with EVERY row of the second table (a Cartesian product).\n• 5 rows × 5 rows = 25 rows.\n• On large tables (e.g., 10,000 × 10,000 = 100 million rows), this can freeze or crash queries!",
+  "To list every student together with their enrolled course names and instructors (including students with zero enrollments), how should you chain the joins?":
+    "When a student has zero enrollments, the LEFT JOIN to enrollments sets e.course_id = NULL.\n• If the NEXT join is an INNER JOIN to courses ON e.course_id = c.course_id, NULL never matches anything — wiping out that student!\n• Therefore every subsequent join in the chain MUST remain a LEFT JOIN.",
+
+  // ===== STUDY BANK: LECTURE 6 (Indexes) =====
+  "Given this composite index, which query CANNOT efficiently use it according to the leftmost prefix rule?":
+    "Think of a phone book sorted by (LastName, FirstName) — here (city, age):\n• WHERE city = 'Cairo' → jumps straight to Cairo ✓\n• WHERE city = 'Cairo' AND age = 25 → jumps to Cairo, then age 25 ✓\n• WHERE age = 25 alone → ages are scattered across every city, so the DBMS cannot jump directly and falls back to scanning ✗.",
+  "For WHERE status = 'Pending' AND order_date > '2024-01-01', which composite index follows the equality-before-range rule?":
+    "Rule: Always put EQUALITY (=) columns BEFORE RANGE (>, <, BETWEEN) columns.\n• (status, order_date): jumps directly to the 'Pending' slice, then walks the sorted dates > '2024-01-01' in one contiguous scan ✓.\n• (order_date, status): once a range starts on order_date, matching 'Pending' rows are scattered across all dates ✗.",
+  "Why does LIKE '%Engineer%' fail to use a standard B-tree index on job_title?":
+    "A B-tree index sorts strings from the FIRST character left-to-right.\n• LIKE 'Engineer%' (trailing wildcard) CAN use the index because the prefix is known.\n• LIKE '%Engineer%' (leading wildcard) has an unknown prefix, forcing a scan — use a MySQL FULLTEXT index with MATCH(...) AGAINST(...) instead.",
+  "In MySQL EXPLAIN output, what does type: ALL tell you about the query?":
+    "Check the key EXPLAIN access types from worst to best:\n• ALL = full table scan (reads every row — add an index!)\n• range = index range scan (BETWEEN, >, <)\n• ref = non-unique index lookup (good!)\n• const = single-row PK/UNIQUE lookup (fastest!)",
+  "Why does this query FAIL to use a normal B-tree index on the email column?":
+    "The index stores raw email values (e.g., 'ahmed@mail.com'), NOT UPPER(email).\n• Calling a function on the indexed column forces the DBMS to compute UPPER(email) on every single row (full table scan).\n• Fix: Keep the indexed column bare in WHERE (or create a functional index / case-insensitive collation).",
+  "You already have CREATE INDEX idx_a_b ON orders(customer_id, order_date);. Why is CREATE INDEX idx_a ON orders(customer_id); considered a REDUNDANT index?":
+    "By the leftmost prefix rule, (customer_id, order_date) ALREADY accelerates queries filtering only on customer_id.\n• Keeping a separate index on (customer_id) wastes disk space, RAM, and slows down every INSERT/UPDATE/DELETE for no gain.",
+  "What are the main TRADE-OFFS (disadvantages) of adding many indexes to a table?":
+    "Indexes are NOT free:\n• Pros: dramatically faster SELECT, WHERE, JOIN, ORDER BY, GROUP BY.\n• Cons: every INSERT, UPDATE (on indexed columns), and DELETE must also update each index, slowing writes and consuming extra disk space and RAM.",
+  "How do you drop an index named idx_email on table customers in MySQL/SQL Server vs PostgreSQL/SQLite?":
+    "Syntax difference worth memorizing for exams:\n• MySQL & SQL Server: DROP INDEX idx_email ON customers; (table name required)\n• PostgreSQL & SQLite: DROP INDEX idx_email; (index names are unique per schema/DB).",
+
+  // ===== STUDY BANK: LECTURE 7 (Constraints & Views) =====
+  "[Final 2020] True or False: A PRIMARY KEY does not allow NULL values, whereas a UNIQUE key allows multiple NULL values in standard SQL (ANSI/MySQL/PostgreSQL).":
+    "True — with an important DBMS nuance!\n• PRIMARY KEY = NOT NULL + UNIQUE (never allows NULL, max 1 per table).\n• UNIQUE enforces distinctness of non-NULL values. In ANSI SQL, MySQL, and PostgreSQL, multiple NULLs are allowed (since NULL ≠ NULL). Note: SQL Server allows only ONE NULL in a UNIQUE column by default.",
+  "[Final 2022] True or False: Primary Key allows NULL values whereas Unique key does not accept NULL values.":
+    "False! The statement swaps the two rules:\n• PRIMARY KEY strictly FORBIDS NULL values.\n• UNIQUE allows NULL values in standard SQL (ANSI/MySQL/PostgreSQL) while blocking duplicate non-NULL values.",
+  "[QBank] True or False: A table doesn't have data of its own.":
+    "False! Watch out for this flipped typo from the question bank PDF:\n• A BASE TABLE physically stores its own rows on disk.\n• A VIEW is the virtual table that stores only a saved SELECT query and has NO data of its own.",
+  "Which step must you run FIRST before adding NOT NULL to an existing column that already contains NULL values?":
+    "If any row currently holds NULL in that column, ALTER TABLE ... MODIFY COLUMN ... NOT NULL fails immediately.\n1. First clean existing rows: UPDATE table SET col = 'Unassigned' WHERE col IS NULL;\n2. Then apply: ALTER TABLE table MODIFY COLUMN col VARCHAR(50) NOT NULL;",
+  "Which ON DELETE referential action automatically deletes all child rows when a parent row is deleted?":
+    "Compare the 3 key ON DELETE actions:\n• CASCADE: deleting parent ALSO deletes all matching child rows (dangerous on order history!).\n• RESTRICT / NO ACTION (default): BLOCKS deleting parent while children exist.\n• SET NULL: deletes parent and sets the child's nullable FK to NULL.",
+  "What is wrong with adding CHECK (current_price = original_price) on an e-commerce products table?":
+    "With '=', a product can never be discounted because current_price must always equal original_price!\n• Use CHECK (current_price <= original_price) so discounts are allowed while accidentally pricing above the original price is blocked.",
+  "[Final 2023] Using works(Emp_ID, d_no, salary), which statement adds a constraint ensuring every salary is strictly positive?":
+    "Use ALTER TABLE to add a CHECK constraint to an existing table:\n  ALTER TABLE works ADD CONSTRAINT chk_salary CHECK (salary > 0);\n• Note: Strictly positive means > 0 (not >= 0, which would permit zero salary).",
+  "[Final 2020] How do you modify the existing std_data view DEFINITION so it only shows students with grade > 60 (joining course_student)?":
+    "Exam wording trap: 'Update std_data view' means updating the VIEW DEFINITION (its saved query), NOT running DML UPDATE on a multi-table joined view!\n• Use CREATE OR REPLACE VIEW std_data AS SELECT ... WHERE cs.grade > 60;.",
+  "Which type of view is generally UPDATABLE (allows INSERT/UPDATE/DELETE) vs READ-ONLY?":
+    "• Updatable: simple views built on 1 base table with no GROUP BY, aggregates (SUM/COUNT), or DISTINCT — each view row maps 1-to-1 to a base row.\n• Read-only: complex views using GROUP BY, aggregate functions, UNION, or multi-table joins — the DBMS cannot unambiguously map an edit back to one base row.",
+
+  // ===== PRACTICE EXAM BANK: LECTURES 5–7 KEY QUESTIONS =====
+  "[Exam Table] Using Publishers and Books below, how many rows are returned by Publishers LEFT JOIN Books?":
+    "Trace each publisher from Publishers (left table):\n• P1 Atlas Press → matches Book 1 & Book 2 (2 rows).\n• P2 Nile Books → matches Book 3 & Book 4 (2 rows).\n• P3 Dar Al-Ilm → NO books → 1 row with NULL Title.\nTotal = 2 + 2 + 1 = 5 rows.",
+  "[Exam Table] Using Accounts and Transactions below, what does COUNT(t.TxID) vs COUNT(*) return for account holder 'Heba'?":
+    "LEFT JOIN emits 1 unmatched row for Heba: (2, 'Heba', NULL, NULL, NULL).\n• COUNT(t.TxID) skips NULL → returns 0.\n• COUNT(*) counts the row itself → returns 1.\nAlways use COUNT(right_table.pk) when counting child records after a LEFT JOIN!",
+  "Why does the query below FAIL to show Airlines that currently have ZERO flights?":
+    "Unmatched airlines get f.Status = NULL from the LEFT JOIN. Then WHERE f.Status = 'On Time' checks NULL = 'On Time' (UNKNOWN, not TRUE) and discards them!\n• Fix: Move AND f.Status = 'On Time' into the ON clause.",
+  "[Exam Scenario] A Tickets table has 2 million rows and queries frequently run: WHERE status = 'Open' AND priority = 'High' AND created_at >= '2026-01-01'. Which composite index is BEST?":
+    "Apply the Equality-Before-Range rule:\n• Equality columns (=): status, priority → put FIRST.\n• Range column (>=): created_at → put LAST.\nIndex: Tickets(status, priority, created_at).",
+  "Examine the MySQL EXPLAIN output below. How would you diagnose this query on a 1-million-row Payments table?":
+    "• type: ALL means MySQL scanned every row in the table.\n• key: NULL confirms no index was chosen.\n• rows: 1002400 shows ~1M rows examined just to find 'TX991'.\nAdding an index on Payments(ref_code) eliminates the full table scan.",
+  "[Exam Table] Look at BankAccounts below. Which INSERT statement is REJECTED by the constraints?":
+    "Check every option against the table constraints:\n• (2, 'b@bank.io', -50): -50 >= 0 is FALSE → REJECTED by CHECK ✓\n• (2, 'b@bank.io', 0): 0 >= 0 is TRUE, Status defaults to 'Active' → OK.\n• (3, NULL, 100): UNIQUE permits NULL in ANSI SQL → OK.\n• (4, 'c@bank.io', 500, 'Frozen'): explicit 'Frozen' overrides DEFAULT → OK.",
+  "Why does running DELETE FROM vw_DeptPayroll WHERE DeptID = 10; typically FAIL?":
+    "Each row in vw_DeptPayroll summarizes multiple employees (GROUP BY DeptID, COUNT(*), SUM(Salary)).\n• Deleting one summary row has no unambiguous mapping to base rows in Employees, so aggregated views are read-only."
 };
 
 function renderWhy(q, picked, subj) {

@@ -486,6 +486,7 @@ small{font-size:.79rem}
 .lec[data-lec="3"]{--lg:linear-gradient(135deg,#F11010,#600606)}
 .lec[data-lec="4"]{--lg:linear-gradient(135deg,#ff4d4d,#910A0A)}
 .lec[data-lec="5"]{--lg:linear-gradient(135deg,#C10D0D,#300303)}
+.lec[data-lec="6"]{--lg:linear-gradient(135deg,#910A0A,#000000)}
 .lec::after{
   content:"";
   position:absolute;

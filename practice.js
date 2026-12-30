@@ -228,6 +228,190 @@ DELETE FROM Books WHERE BookID IN (2, 4);`,
     [1,1,"Before running a destructive DELETE statement in production, what is the recommended best practice?",null,
       "Test the exact WHERE clause with a SELECT query first","Omit the WHERE clause to be safe","Run DROP TABLE before DELETE","Disable primary keys first",
       "Running SELECT with the same WHERE clause lets you verify exactly which rows will be deleted."]
+  ],
+
+  // ================= LECTURE 5: SQL JOINs (15 separate exam questions) =================
+  [
+    [2,2,"[Exam Table] Using Publishers and Books below, how many rows are returned by Publishers LEFT JOIN Books?",
+      `SELECT p.PubName, b.Title
+FROM Publishers p
+LEFT JOIN Books b ON p.PubID = b.PubID;`,
+      "5 rows","4 rows","3 rows","2 rows",
+      "4 books match publishers P1 and P2, plus 1 unmatched publisher (P3 Dar Al-Ilm with NULL title) = 5 rows."],
+    [2,2,"[Exam Table] Using Publishers and Books below, which query returns publishers that have NOT published any book yet?",null,
+      "SELECT p.PubName FROM Publishers p LEFT JOIN Books b ON p.PubID = b.PubID WHERE b.BookID IS NULL;","SELECT p.PubName FROM Publishers p INNER JOIN Books b ON p.PubID = b.PubID WHERE b.BookID IS NULL;","SELECT p.PubName FROM Publishers p RIGHT JOIN Books b ON p.PubID = b.PubID WHERE p.PubID IS NULL;","SELECT PubName FROM Publishers WHERE PubID IS NULL;",
+      "LEFT JOIN keeps all publishers; filtering WHERE b.BookID IS NULL isolates unmatched publishers (Dar Al-Ilm)."],
+    [2,2,"[Exam Table] Using Accounts and Transactions below, what does INNER JOIN return for account holder 'Tarek'?",
+      `SELECT a.Holder, SUM(t.Amount) AS NetTotal
+FROM Accounts a
+INNER JOIN Transactions t ON a.AccID = t.AccID
+WHERE a.Holder = 'Tarek'
+GROUP BY a.Holder;`,
+      "950","600","350","0",
+      "Tarek (AccID 1) has transactions 600 and 350, summing to 950."],
+    [3,3,"[Exam Table] Using Accounts and Transactions below, what does COUNT(t.TxID) vs COUNT(*) return for account holder 'Heba'?",
+      `SELECT a.Holder, COUNT(t.TxID) AS TxCount, COUNT(*) AS RowCount
+FROM Accounts a
+LEFT JOIN Transactions t ON a.AccID = t.AccID
+WHERE a.Holder = 'Heba'
+GROUP BY a.Holder;`,
+      "TxCount = 0, RowCount = 1","TxCount = 1, RowCount = 1","TxCount = 0, RowCount = 0","TxCount = 1, RowCount = 0",
+      "Heba has no transactions, so LEFT JOIN emits 1 row with NULL TxID. COUNT(t.TxID) skips NULL (0), while COUNT(*) counts the row (1)."],
+    [2,1,"An exam question asks: 'Combine rows from Table X (4 rows) and Table Y (3 rows) where NO ON condition is provided.' How many rows result?",null,
+      "12 rows (Cartesian product)","7 rows","4 rows","0 rows",
+      "A missing join condition creates a CROSS JOIN pairing every row of X with every row of Y: 4 × 3 = 12."],
+    [2,2,"[Exam Table] Using Warehouses and Inventory below, which query lists every warehouse INCLUDING empty ones along with total stock (showing 0 when empty)?",null,
+      "SELECT w.City, COALESCE(SUM(i.Qty), 0) FROM Warehouses w LEFT JOIN Inventory i ON w.WHID = i.WHID GROUP BY w.WHID, w.City;","SELECT w.City, SUM(i.Qty) FROM Warehouses w INNER JOIN Inventory i ON w.WHID = i.WHID GROUP BY w.City;","SELECT w.City, SUM(i.Qty) FROM Warehouses w RIGHT JOIN Inventory i ON w.WHID = i.WHID GROUP BY w.City;","SELECT City, COUNT(*) FROM Warehouses WHERE WHID IS NULL;",
+      "LEFT JOIN retains empty warehouses, and COALESCE converts their NULL sum into 0."],
+    [3,2,"In a hospital schema Doctors(DocID, Name), Visits(VisitID, DocID, PatID), Patients(PatID, FullName), which query shows each patient's name with the doctor they visited?",null,
+      "SELECT p.FullName, d.Name FROM Patients p JOIN Visits v ON p.PatID = v.PatID JOIN Doctors d ON v.DocID = d.DocID;","SELECT p.FullName, d.Name FROM Patients p JOIN Doctors d ON p.PatID = d.DocID;","SELECT FullName, Name FROM Visits;","SELECT p.FullName, d.Name FROM Patients p LEFT JOIN Doctors d ON p.FullName = d.Name;",
+      "Visits is the junction table linking Patients and Doctors, so chain two JOINs through Visits."],
+    [2,2,"Rewrite this query using a LEFT JOIN so it returns the exact same result set:",
+      `SELECT d.DeptTitle, e.StaffName
+FROM Departments d
+RIGHT JOIN Staff e ON d.DeptID = e.DeptID;`,
+      "SELECT d.DeptTitle, e.StaffName FROM Staff e LEFT JOIN Departments d ON e.DeptID = d.DeptID;","SELECT d.DeptTitle, e.StaffName FROM Departments d LEFT JOIN Staff e ON d.DeptID = e.DeptID;","SELECT d.DeptTitle, e.StaffName FROM Staff e INNER JOIN Departments d ON e.DeptID = d.DeptID;","SELECT d.DeptTitle, e.StaffName FROM Departments d FULL OUTER JOIN Staff e ON d.DeptID = e.DeptID;",
+      "Swap the left and right tables and change RIGHT JOIN to LEFT JOIN."],
+    [3,3,"Why does the query below FAIL to show Airlines that currently have ZERO flights?",
+      `SELECT a.AirlineName, f.FlightCode
+FROM Airlines a
+LEFT JOIN Flights f ON a.AirlineID = f.AirlineID
+WHERE f.Status = 'On Time';`,
+      "WHERE f.Status = 'On Time' drops rows where f.Status is NULL (all airlines with no flights)","LEFT JOIN cannot be used with text comparisons","FlightCode must be inside GROUP BY","Airlines must be on the right side",
+      "Putting a filter on the right-table column in WHERE eliminates NULL-padded unmatched rows. Move f.Status = 'On Time' into the ON clause instead."],
+    [3,2,"To simulate a FULL OUTER JOIN between Clubs c and Memberships m in MySQL, which query pattern is valid?",null,
+      "SELECT * FROM Clubs c LEFT JOIN Memberships m ON c.ClubID = m.ClubID UNION SELECT * FROM Clubs c RIGHT JOIN Memberships m ON c.ClubID = m.ClubID;","SELECT * FROM Clubs c FULL JOIN Memberships m ON c.ClubID = m.ClubID;","SELECT * FROM Clubs c INNER JOIN Memberships m ON c.ClubID = m.ClubID UNION ALL SELECT * FROM Clubs;","SELECT * FROM Clubs c CROSS JOIN Memberships m;",
+      "MySQL lacks native FULL OUTER JOIN, so combine LEFT JOIN and RIGHT JOIN with UNION (which deduplicates matched rows)."],
+    [2,2,"Which error occurs when running: SELECT ID, Title FROM Authors a JOIN Novels n ON a.ID = n.AuthorID; (both tables have a column named ID)?",
+      `SELECT ID, Title
+FROM Authors a
+JOIN Novels n ON a.ID = n.AuthorID;`,
+      "Ambiguous column 'ID' — must qualify as a.ID or n.ID","Syntax error: JOIN requires WHERE","Duplicate table alias","Primary key mismatch",
+      "Whenever joined tables share a column name, qualify it with its table name or alias."],
+    [3,3,"In a self-join on Staff(EmpID, EmpName, ManagerID), which query pairs each employee with their manager's name?",null,
+      "SELECT e.EmpName AS Employee, m.EmpName AS Manager FROM Staff e LEFT JOIN Staff m ON e.ManagerID = m.EmpID;","SELECT EmpName, ManagerID FROM Staff INNER JOIN Staff ON Staff.EmpID = Staff.EmpID;","SELECT e.EmpName FROM Staff e RIGHT JOIN Staff m ON e.EmpID = m.EmpID;","SELECT EmpName AS Employee, ManagerID AS Manager FROM Staff;",
+      "Join Staff to itself with two aliases (e for employee, m for manager); LEFT JOIN preserves top executives whose ManagerID is NULL."],
+    [2,1,"True or False: In a 5-table INNER JOIN query connecting 5 normalized tables in a chain, you need 4 ON conditions.",null,
+      "True","False — you need 5 ON conditions","False — you need 1 ON condition total","False — INNER JOIN does not allow more than 2 tables",
+      "Joining N tables in sequence requires N − 1 join conditions."],
+    [3,2,"An order table has 1 row per order, and OrderLines has 3 rows for order #77. After joining Orders o and OrderLines ol on OrderID, which aggregate counts UNIQUE orders correctly?",null,
+      "COUNT(DISTINCT o.OrderID)","COUNT(ol.OrderID)","COUNT(*)","SUM(o.OrderID)",
+      "Joining with OrderLines triples order #77 into 3 rows; COUNT(DISTINCT o.OrderID) avoids counting it 3 times."],
+    [2,2,"[Exam Scenario] You want suppliers who ship at least one 'Fragile' item, ordered by supplier name, with no duplicate supplier names. Which query is BEST?",null,
+      "SELECT DISTINCT s.SupName FROM Suppliers s JOIN Shipments sh ON s.SupID = sh.SupID WHERE sh.Tag = 'Fragile' ORDER BY s.SupName;","SELECT s.SupName FROM Suppliers s LEFT JOIN Shipments sh ON s.SupID = sh.SupID ORDER BY s.SupName;","SELECT SupName FROM Suppliers WHERE Tag = 'Fragile';","SELECT s.SupName, COUNT(*) FROM Suppliers s JOIN Shipments sh ON s.SupID = sh.SupID;",
+      "INNER JOIN matches suppliers with shipments, WHERE filters 'Fragile', DISTINCT removes duplicate supplier names from multiple shipments, and ORDER BY sorts."]
+  ],
+
+  // ================= LECTURE 6: Indexes (15 separate exam questions) =================
+  [
+    [2,2,"[Exam Scenario] A Tickets table has 2 million rows and queries frequently run: WHERE status = 'Open' AND priority = 'High' AND created_at >= '2026-01-01'. Which composite index is BEST?",null,
+      "CREATE INDEX idx_tkt ON Tickets(status, priority, created_at);","CREATE INDEX idx_tkt ON Tickets(created_at, status, priority);","CREATE INDEX idx_tkt ON Tickets(priority);","CREATE UNIQUE INDEX idx_tkt ON Tickets(status);",
+      "Place equality columns (status, priority) first and the range column (created_at) last."],
+    [2,3,"Given CREATE INDEX idx_cat_price ON Catalog(category, price);, which query receives the LEAST benefit from this index?",
+      `CREATE INDEX idx_cat_price ON Catalog(category, price);`,
+      "SELECT * FROM Catalog WHERE price BETWEEN 100 AND 500;","SELECT * FROM Catalog WHERE category = 'Laptops';","SELECT * FROM Catalog WHERE category = 'Laptops' AND price < 1000;","SELECT * FROM Catalog WHERE category = 'Phones' ORDER BY price;",
+      "By the leftmost prefix rule, filtering only on price skips the leading column (category), preventing an efficient index seek."],
+    [2,3,"A developer reports slow queries on StreamingUsers(email) despite having an index on email. Look at their query — why is the index skipped?",
+      `SELECT UserID FROM StreamingUsers
+WHERE LOWER(email) = 'sara@stream.io';`,
+      "Wrapping email in LOWER() prevents the DBMS from using the standard B-tree index on raw email values","email cannot be indexed in SQL","UserID must be indexed too for SELECT to work","= cannot compare lowercase strings",
+      "Calling functions like LOWER() on an indexed column disables standard index lookup; query the raw column or use a case-insensitive collation/functional index."],
+    [2,2,"In a high-speed IoT Logs table receiving 50,000 INSERTs per second and almost no reads, what happens if you add 12 indexes?",null,
+      "INSERT performance drops sharply and disk/RAM usage grows significantly","INSERTs become 12× faster","Disk usage decreases by half","No effect at all on write speed",
+      "Every INSERT must update all 12 indexes, creating heavy write overhead."],
+    [2,2,"Examine the MySQL EXPLAIN output below. How would you diagnose this query on a 1-million-row Payments table?",
+      `EXPLAIN SELECT * FROM Payments WHERE ref_code = 'TX991';
+-- type: ALL | key: NULL | rows: 1002400`,
+      "It ran a full table scan — add an index on Payments(ref_code)","It performed an optimal constant-time lookup","It returned 1 million matching rows","The Payments table is corrupted",
+      "type: ALL and key: NULL show no index was used, scanning ~1M rows. Adding an index on ref_code turns it into a fast ref/const lookup."],
+    [1,1,"Which column in a 500,000-row LibraryBooks table is the WORST candidate for a standalone B-tree index?",null,
+      "is_borrowed (only TRUE or FALSE)","isbn (unique per book)","author_id (high cardinality, frequent JOIN)","title (frequently searched in WHERE)",
+      "A boolean column with only 2 distinct values has very low cardinality and rarely speeds up standard standalone lookups."],
+    [2,2,"A news website runs SELECT title FROM Articles WHERE body LIKE '%quantum%'; on 300,000 rows. What index solution works best in MySQL?",null,
+      "Create a FULLTEXT index on body and rewrite using MATCH(body) AGAINST('quantum')","Create a standard single-column index on body and keep LIKE '%quantum%'","Create a UNIQUE index on title","Add a primary key on body",
+      "A leading wildcard (%quantum%) defeats a B-tree index; FULLTEXT + MATCH ... AGAINST handles keyword search inside long text."],
+    [2,2,"A DBA wants to optimize: SELECT * FROM Invoices WHERE client_id = 88 ORDER BY issued_date DESC;. Which index avoids a separate sort operation?",null,
+      "CREATE INDEX idx_client_issued ON Invoices(client_id, issued_date DESC);","CREATE INDEX idx_issued_only ON Invoices(issued_date ASC);","CREATE UNIQUE INDEX idx_client ON Invoices(client_id);","CREATE FULLTEXT INDEX idx_client ON Invoices(client_id);",
+      "Leading with equality (client_id) followed by the ORDER BY direction (issued_date DESC) serves both filter and sort directly."],
+    [1,0,"Which statement removes an index named idx_sku from the Inventory table in MySQL / SQL Server?",null,
+      "DROP INDEX idx_sku ON Inventory;","DELETE INDEX idx_sku FROM Inventory;","ALTER TABLE Inventory REMOVE idx_sku;","TRUNCATE INDEX idx_sku;",
+      "MySQL and SQL Server require ON table_name in DROP INDEX (PostgreSQL/SQLite omit ON table_name)."],
+    [2,3,"Table Sensors already has CREATE INDEX idx_a_b ON Sensors(device_id, recorded_at);. Which second index is REDUNDANT and should be removed?",null,
+      "CREATE INDEX idx_a ON Sensors(device_id);","CREATE INDEX idx_b ON Sensors(recorded_at);","CREATE UNIQUE INDEX idx_uid ON Sensors(reading_id);","CREATE FULLTEXT INDEX idx_note ON Sensors(notes);",
+      "The leftmost prefix of (device_id, recorded_at) already covers queries on device_id alone, making idx_a redundant."],
+    [1,1,"How does a Clustered index differ from a Non-clustered index?",null,
+      "A clustered index orders the table's physical rows (max 1 per table); a non-clustered index is a separate structure with pointers (many allowed)","A table can have unlimited clustered indexes and only 1 non-clustered index","Non-clustered indexes delete duplicate rows automatically","Clustered indexes are only for text columns",
+      "Physical rows can only be sorted in one order (1 clustered index), while many separate non-clustered pointer trees can exist."],
+    [2,1,"Which PostgreSQL command rebuilds a fragmented or bloated index on the Ledger table?",null,
+      "REINDEX TABLE Ledger;","OPTIMIZE TABLE Ledger;","EXEC sp_helpindex 'Ledger';","SHOW INDEX FROM Ledger;",
+      "PostgreSQL uses REINDEX TABLE; MySQL uses OPTIMIZE TABLE; SQL Server uses ALTER INDEX ... REBUILD."],
+    [2,2,"Which metadata query inspects existing indexes on the Customers table in PostgreSQL vs MySQL?",null,
+      "PostgreSQL: SELECT * FROM pg_indexes WHERE tablename = 'customers'; — MySQL: SHOW INDEX FROM customers;","Both use: SELECT * FROM show_indexes;","MySQL: EXEC sp_helpindex; — PostgreSQL: LIST IDX;","Both use: DESCRIBE INDEX customers;",
+      "Each RDBMS has its own catalog command: pg_indexes (PostgreSQL), SHOW INDEX (MySQL), sp_helpindex (SQL Server)."],
+    [1,1,"An app has a tiny Settings table with only 12 rows. Why is adding 5 indexes to it unnecessary?",null,
+      "Scanning 12 rows takes microseconds; indexes only add extra storage and write overhead","SQL forbids indexes on tables under 100 rows","Indexes break SELECT * on tiny tables","Settings tables cannot have primary keys",
+      "Full table scans on tiny tables (<1000 rows) are already practically instantaneous."],
+    [2,1,"True or False: Adding a UNIQUE index on a column guarantees both fast lookups AND no duplicate non-NULL values.",null,
+      "True","False — UNIQUE indexes only speed up queries and still allow duplicates","False — UNIQUE indexes slow down SELECT queries","True — but only if the table has fewer than 100 rows",
+      "UNIQUE indexes enforce uniqueness on every INSERT/UPDATE while accelerating searches on that column."]
+  ],
+
+  // ================= LECTURE 7: Constraints & Views (15 separate exam questions) =================
+  [
+    [2,2,"[Exam Table] Look at BankAccounts below. Which INSERT statement is REJECTED by the constraints?",
+      `CREATE TABLE BankAccounts (
+  AccNo INT PRIMARY KEY,
+  Email VARCHAR(80) UNIQUE,
+  Balance DECIMAL(12,2) NOT NULL CHECK (Balance >= 0),
+  Status VARCHAR(15) DEFAULT 'Active'
+);`,
+      "INSERT INTO BankAccounts (AccNo, Email, Balance) VALUES (2, 'b@bank.io', -50);","INSERT INTO BankAccounts (AccNo, Email, Balance) VALUES (2, 'b@bank.io', 0);","INSERT INTO BankAccounts (AccNo, Email, Balance) VALUES (3, NULL, 100);","INSERT INTO BankAccounts (AccNo, Email, Balance, Status) VALUES (4, 'c@bank.io', 500, 'Frozen');",
+      "Balance = -50 violates CHECK (Balance >= 0). Balance = 0 passes, NULL email passes UNIQUE in ANSI SQL, and 'Frozen' overrides DEFAULT."],
+    [2,2,"[Exam Scenario] Subscriptions has Plan VARCHAR(20) DEFAULT 'Free'. You run: INSERT INTO Subscriptions (SubID, UserID) VALUES (9, 44);. What is saved in Plan?",null,
+      "'Free'","NULL","'' (empty string)","An error: Plan is missing",
+      "Omitting a column that has a DEFAULT automatically inserts the default value ('Free')."],
+    [2,2,"[Exam Table] Look at HotelBookings below. What happens when guest room 302 is deleted from Rooms if Bookings uses ON DELETE RESTRICT?",
+      `-- Rooms(RoomNo PK): 301, 302
+-- Bookings(BookingID PK, RoomNo FK ON DELETE RESTRICT): (1, 302)`,
+      "The DELETE is blocked because Booking 1 still references Room 302","Room 302 and Booking 1 are both deleted","Booking 1 stays with RoomNo set to NULL","RoomNo becomes 301 automatically",
+      "RESTRICT preserves referential integrity by refusing to delete a parent row that still has referencing child rows."],
+    [2,2,"Using the same HotelBookings scenario, if the FK instead specified ON DELETE SET NULL (and RoomNo is nullable), what happens when Room 302 is deleted?",null,
+      "Room 302 is deleted and Booking 1 remains with RoomNo = NULL","The DELETE is blocked","Booking 1 is deleted automatically","Room 302 cannot be inserted again",
+      "SET NULL deletes the parent row while preserving the child history row with its FK cleared to NULL."],
+    [2,2,"Using the same HotelBookings scenario, if the FK specified ON DELETE CASCADE, what happens when Room 302 is deleted?",null,
+      "Room 302 AND Booking 1 are both automatically deleted","Only Room 302 is deleted; Booking 1 keeps 302","The DELETE fails with a constraint error","Booking 1's RoomNo becomes 0",
+      "CASCADE propagates the parent deletion to every referencing child row."],
+    [2,2,"Which ALTER TABLE statement enforces that every rating in Reviews must be between 1 and 5 inclusive?",null,
+      "ALTER TABLE Reviews ADD CONSTRAINT chk_rating CHECK (rating >= 1 AND rating <= 5);","ALTER TABLE Reviews ADD UNIQUE (rating BETWEEN 1 AND 5);","UPDATE Reviews SET rating = 5 WHERE rating > 5;","CREATE VIEW chk_rating AS SELECT * FROM Reviews WHERE rating <= 5;",
+      "Use ALTER TABLE ... ADD CONSTRAINT name CHECK (condition) to add a validation rule to an existing table."],
+    [3,3,"Why does running ALTER TABLE Staff MODIFY COLUMN DeptCode VARCHAR(10) NOT NULL; FAIL on a live database?",null,
+      "Existing rows already contain NULL in DeptCode — update those NULLs first before enforcing NOT NULL","NOT NULL can only be set on INT columns","MODIFY COLUMN cannot be used with VARCHAR","Staff must have a UNIQUE index first",
+      "The DBMS rejects adding NOT NULL if any existing row violates it. Fix existing NULL rows with UPDATE first."],
+    [2,2,"In MySQL, how do you drop a foreign key named fk_rental_vehicle from the Rentals table?",null,
+      "ALTER TABLE Rentals DROP FOREIGN KEY fk_rental_vehicle;","ALTER TABLE Rentals DROP INDEX fk_rental_vehicle;","DELETE CONSTRAINT fk_rental_vehicle;","DROP TABLE fk_rental_vehicle;",
+      "MySQL requires DROP FOREIGN KEY constraint_name; (whereas UNIQUE uses DROP INDEX)."],
+    [2,3,"Which design mistake occurs in CHECK (end_date < start_date) on a HotelReservations table?",null,
+      "The rule is inverted — it rejects valid bookings and only allows check-out BEFORE check-in; it should be end_date > start_date","CHECK cannot compare date columns","Dates cannot be stored in SQL tables","You must use UNIQUE instead of CHECK",
+      "A valid reservation ends AFTER it starts (end_date > start_date)."],
+    [2,2,"You want analysts to view employee names, departments, and emails WITHOUT seeing salaries or national IDs. Which SQL object is BEST?",null,
+      "Create a VIEW (e.g., vw_StaffDirectory) selecting only safe columns and grant access to the view","Create a duplicate table and delete salaries every night","Add a CHECK constraint hiding salaries from SELECT","Add a DEFAULT constraint on salaries",
+      "Views provide column-level security by exposing only permitted columns from the underlying base table."],
+    [3,2,"Which query creates a reusable view vw_DeptPayroll summarizing headcount and total salary per department?",null,
+      "CREATE VIEW vw_DeptPayroll AS SELECT DeptID, COUNT(*) AS Headcount, SUM(Salary) AS TotalPay FROM Employees GROUP BY DeptID;","CREATE TABLE vw_DeptPayroll AS SELECT DeptID FROM Employees;","INSERT INTO VIEW vw_DeptPayroll SELECT * FROM Employees;","ALTER VIEW vw_DeptPayroll GROUP BY DeptID;",
+      "CREATE VIEW name AS SELECT ... defines a dynamic summary view that recalculates whenever queried."],
+    [3,3,"Why does running DELETE FROM vw_DeptPayroll WHERE DeptID = 10; typically FAIL?",
+      `-- vw_DeptPayroll uses GROUP BY DeptID and SUM(Salary)`,
+      "Aggregated views with GROUP BY/SUM are read-only because one view row corresponds to multiple base rows","Views can never be used with WHERE","DELETE cannot reference names starting with vw_","DeptID 10 must be quoted",
+      "Views containing GROUP BY, aggregates, or complex joins generally cannot map writes back uniquely to base table rows."],
+    [2,1,"True or False: If a new employee is inserted into the base Employees table, querying vw_ActiveStaff (a view filtering WHERE IsActive = 1) automatically reflects that new employee.",null,
+      "True — views run their underlying SELECT dynamically against live base-table data","False — you must drop and recreate the view after every INSERT","False — views only snapshot data once a week","True — but only if you run TRUNCATE on the view first",
+      "Because a standard view stores no data copy of its own, every SELECT queries the live base tables."],
+    [2,2,"Which constraint ensures that a patient cannot receive two identical prescriptions of the SAME drug on the SAME date?",null,
+      "CONSTRAINT uk_rx UNIQUE (PatientID, DrugID, RxDate)","CONSTRAINT chk_rx CHECK (DrugID > 0)","CONSTRAINT df_rx DEFAULT RxDate","PRIMARY KEY (PatientID)",
+      "A composite UNIQUE constraint enforces uniqueness across the combination of (PatientID, DrugID, RxDate)."],
+    [3,3,"Tables Departments (needs ManagerID FK → Employees) and Employees (needs DeptID FK → Departments) have a circular dependency. Which creation approach succeeds?",null,
+      "Create both tables first with nullable FKs, then run ALTER TABLE to add the circular FOREIGN KEY constraint(s)","Create Departments twice with the same name","Disable PRIMARY KEYs permanently","Merge both tables into one unnormalized table",
+      "Creating the base tables first and attaching at least one FK afterward via ALTER TABLE resolves circular FK creation order."]
   ]
 ];
 

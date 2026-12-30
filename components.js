@@ -4,7 +4,10 @@ const INFO = [
   'Databases, keys, records and cardinality',
   'Data types, DDL, DML and querying',
   'Anomalies, 1NF, 2NF and 3NF',
-  'Changing and removing data safely'
+  'Changing and removing data safely',
+  'INNER, LEFT, RIGHT, FULL & multi-table joins',
+  'B-tree, composite, FULLTEXT & EXPLAIN tuning',
+  'Constraints, referential actions & virtual views'
 ];
 const THINK = ['Remember', 'Understand', 'Apply', 'Analyze'];
 
@@ -119,7 +122,7 @@ const SubjectHubCard = (subj, idx, done, best) => `<article class="card tilt lec
   <div class="row"><button class="main" data-open-subj="${subj.id}">Open subject</button><button data-quick-exam="${subj.id}" ${subj.exam.length || subj.study.length ? '' : 'disabled'}>Quick exam</button></div>
 </article>`;
 
-const UnitCard = (subj, name, i, done) => `<article class="card tilt lec" data-lec="${i % 6}"><div class="head"><span class="num">${i + 1}</span><div><h3>${esc(name)}</h3><small>${esc(subj.unitInfo[i] || '')}</small></div></div><small>Study ${subj.studyRaw[i].length} · Practice exam ${subj.examRaw[i].length} (separate set)</small>${Bar(done, subj.studyRaw[i].length)}<small>${done} of ${subj.studyRaw[i].length} study questions completed</small><div class="row"><button class="main" data-practice="${i}" ${subj.examRaw[i].length ? '' : 'disabled'}>Practice exam</button><button data-browse="${i}">Study</button></div></article>`;
+const UnitCard = (subj, name, i, done) => `<article class="card tilt lec" data-lec="${i % 7}"><div class="head"><span class="num">${i + 1}</span><div><h3>${esc(name)}</h3><small>${esc(subj.unitInfo[i] || '')}</small></div></div><small>Study ${subj.studyRaw[i].length} · Practice exam ${subj.examRaw[i].length} (separate set)</small>${Bar(done, subj.studyRaw[i].length)}<small>${done} of ${subj.studyRaw[i].length} study questions completed</small><div class="row"><button class="main" data-practice="${i}" ${subj.examRaw[i].length ? '' : 'disabled'}>Practice exam</button><button data-browse="${i}">Study</button></div></article>`;
 
 const QuestionCard = (q, picked, no, subj, showSubj = false) => {
   const s = subj || SUBJECTS[q.subj];

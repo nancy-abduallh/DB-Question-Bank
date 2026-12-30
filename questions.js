@@ -1,5 +1,5 @@
 // [level 1=Easy 2=Medium 3=Hard, question, CORRECT, wrong, wrong, wrong, explanation]  (options are shuffled at runtime)
-const LECTURES=["Database basics","SQL: DDL and SELECT","Normalization","INSERT, UPDATE, DELETE"];
+const LECTURES=["Database basics","SQL: DDL and SELECT","Normalization","INSERT, UPDATE, DELETE","SQL JOINs","Indexes","Constraints & Views"];
 const BANK=[[
 [1,"What is a database?","An organized collection of data for efficient storage and retrieval","A programming language for websites","A pile of unrelated files","A device that prints records","A database organizes data so it can be stored, retrieved and managed."],
 [1,"How many tables does a flat database have?","One","Two","Three","One per entity","A flat database is a single table, like a CSV file."],
